@@ -32,8 +32,8 @@ airflow.cfg
 standalone_admin_password.txt
 airflow-webserver.pid
 
-# Documentation (generated — keep .gitkeep, ignore the generated file)
-Documentation/documentation.md
+# Documentation (generated file is intentionally tracked and committed by CI)
+# Documentation/documentation.md
 
 # IDE
 .idea/
