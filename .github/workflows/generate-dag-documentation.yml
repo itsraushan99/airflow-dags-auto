@@ -1,0 +1,56 @@
+name: Generate DAG Documentation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-documentation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Airflow
+        run: |
+          AIRFLOW_VERSION=3.0.6
+          PYTHON_VERSION=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+          CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+          python -m pip install --upgrade pip
+          pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
+
+      - name: Generate DAG documentation
+        run: python scripts/generate_dag_docs.py --dags-dir dags --output Documentation/documentation.md
+
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dag-documentation
+          path: Documentation/documentation.md
+
+      - name: Commit generated documentation
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet -- Documentation/documentation.md; then
+            echo "Documentation is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Documentation/documentation.md
+          git commit -m "Update DAG documentation [skip ci]"
+          git push
