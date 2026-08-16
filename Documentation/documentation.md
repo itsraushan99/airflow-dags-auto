@@ -1,6 +1,6 @@
 # Airflow DAG Documentation
 
-Generated at `2026-08-16T16:42:03+00:00` from `dags`.
+Generated at `2026-08-16T16:45:59+00:00` from `dags`.
 
 ## Summary
 
@@ -31,6 +31,19 @@ No description provided.
 | Tags | `daily`, `data-quality`, `example` |
 | Task count | `4` |
 
+### Task Graph
+
+```mermaid
+flowchart TD
+    task_1["extract_dataset_profile<br/>_PythonDecoratedOperator"]
+    task_2["publish_quality_summary<br/>_PythonDecoratedOperator"]
+    task_3["run_quality_rules<br/>_PythonDecoratedOperator"]
+    task_4["summarize_quality_results<br/>_PythonDecoratedOperator"]
+    task_1 --> task_3
+    task_3 --> task_4
+    task_4 --> task_2
+```
+
 ### Tasks
 
 | Task ID | Operator | Owner | Retries | Trigger Rule | Pool | Downstream |
@@ -54,6 +67,19 @@ No description provided.
 | Owner | `data-team` |
 | Tags | `daily`, `example`, `sales` |
 | Task count | `4` |
+
+### Task Graph
+
+```mermaid
+flowchart TD
+    task_1["extract_orders<br/>_PythonDecoratedOperator"]
+    task_2["publish_summary<br/>_PythonDecoratedOperator"]
+    task_3["summarize_by_region<br/>_PythonDecoratedOperator"]
+    task_4["validate_orders<br/>_PythonDecoratedOperator"]
+    task_1 --> task_4
+    task_3 --> task_2
+    task_4 --> task_3
+```
 
 ### Tasks
 
