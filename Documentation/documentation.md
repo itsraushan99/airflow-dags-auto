@@ -1,6 +1,6 @@
 # Airflow DAG Documentation
 
-Generated at `2026-08-16T16:40:51+00:00` from `/opt/airflow/dags`.
+Generated at `2026-08-16T16:42:03+00:00` from `dags`.
 
 ## Summary
 
@@ -8,7 +8,7 @@ Generated at `2026-08-16T16:40:51+00:00` from `/opt/airflow/dags`.
 | --- | --- |
 | DAG count | `4` |
 | Import error count | `0` |
-| Total task count | `13` |
+| Total task count | `12` |
 
 ## Import Errors
 
@@ -39,30 +39,6 @@ No description provided.
 | `publish_quality_summary` | `_PythonDecoratedOperator` | `data-quality-team` | `2` | `all_success` | `default_pool` | None |
 | `run_quality_rules` | `_PythonDecoratedOperator` | `data-quality-team` | `2` | `all_success` | `default_pool` | `summarize_quality_results` |
 | `summarize_quality_results` | `_PythonDecoratedOperator` | `data-quality-team` | `2` | `all_success` | `default_pool` | `publish_quality_summary` |
-
-## `daily_marketing_campaign_metrics`
-
-No description provided.
-
-| Property | Value |
-| --- | --- |
-| Schedule | `0 0 * * *` |
-| Start date | `2026-08-15T00:00:00+00:00` |
-| End date | `Not set` |
-| Catchup | `False` |
-| Max active runs | `16` |
-| Owner | `marketing-team` |
-| Tags | `daily`, `example`, `marketing` |
-| Task count | `4` |
-
-### Tasks
-
-| Task ID | Operator | Owner | Retries | Trigger Rule | Pool | Downstream |
-| --- | --- | --- | --- | --- | --- | --- |
-| `calculate_campaign_metrics` | `_PythonDecoratedOperator` | `marketing-team` | `2` | `all_success` | `default_pool` | `rank_campaigns` |
-| `extract_campaign_events` | `_PythonDecoratedOperator` | `marketing-team` | `2` | `all_success` | `default_pool` | `calculate_campaign_metrics` |
-| `publish_campaign_report` | `_PythonDecoratedOperator` | `marketing-team` | `2` | `all_success` | `default_pool` | None |
-| `rank_campaigns` | `_PythonDecoratedOperator` | `marketing-team` | `2` | `all_success` | `default_pool` | `publish_campaign_report` |
 
 ## `daily_sales_summary`
 
@@ -103,8 +79,49 @@ Generate markdown documentation for all Airflow DAGs in this project.
 | Tags | `automation`, `documentation` |
 | Task count | `1` |
 
+### Task Graph
+
+```mermaid
+flowchart TD
+    task_1["build_documentation<br/>_PythonDecoratedOperator"]
+```
+
 ### Tasks
 
 | Task ID | Operator | Owner | Retries | Trigger Rule | Pool | Downstream |
 | --- | --- | --- | --- | --- | --- | --- |
 | `build_documentation` | `_PythonDecoratedOperator` | `airflow` | `0` | `all_success` | `default_pool` | None |
+
+## `hourly_system_healthcheck`
+
+No description provided.
+
+| Property | Value |
+| --- | --- |
+| Schedule | `0 * * * *` |
+| Start date | `2026-08-01T00:00:00+00:00` |
+| End date | `Not set` |
+| Catchup | `False` |
+| Max active runs | `16` |
+| Owner | `platform-team` |
+| Tags | `example`, `hourly`, `monitoring` |
+| Task count | `3` |
+
+### Task Graph
+
+```mermaid
+flowchart TD
+    task_1["collect_component_status<br/>_PythonDecoratedOperator"]
+    task_2["evaluate_health<br/>_PythonDecoratedOperator"]
+    task_3["log_health_report<br/>_PythonDecoratedOperator"]
+    task_1 --> task_2
+    task_2 --> task_3
+```
+
+### Tasks
+
+| Task ID | Operator | Owner | Retries | Trigger Rule | Pool | Downstream |
+| --- | --- | --- | --- | --- | --- | --- |
+| `collect_component_status` | `_PythonDecoratedOperator` | `platform-team` | `1` | `all_success` | `default_pool` | `evaluate_health` |
+| `evaluate_health` | `_PythonDecoratedOperator` | `platform-team` | `1` | `all_success` | `default_pool` | `log_health_report` |
+| `log_health_report` | `_PythonDecoratedOperator` | `platform-team` | `1` | `all_success` | `default_pool` | None |
